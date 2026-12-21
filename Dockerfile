@@ -8,7 +8,9 @@ FROM alpine:3.22
 ARG POCKETONE_VERSION=0.0.1-alpha.16
 ARG TARGETARCH=amd64
 
-RUN apk add --no-cache ca-certificates tzdata unzip wget \
+# curl and jq stay in the image: entrypoint.sh uses them to apply settings from Railway variables.
+RUN apk add --no-cache ca-certificates tzdata curl jq \
+ && apk add --no-cache --virtual .fetch unzip wget \
  && cd /tmp \
  && FILE="pocketone_${POCKETONE_VERSION}_linux_${TARGETARCH}.zip" \
  && BASE="https://github.com/pocketonehq/pocketone/releases/download/v${POCKETONE_VERSION}" \
@@ -18,7 +20,7 @@ RUN apk add --no-cache ca-certificates tzdata unzip wget \
  && unzip -q "${FILE}" pocketone -d /usr/local/bin \
  && chmod +x /usr/local/bin/pocketone \
  && rm -rf /tmp/* \
- && apk del unzip wget
+ && apk del .fetch
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

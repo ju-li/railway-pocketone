@@ -46,6 +46,11 @@ Your deployed code is written to the volume, so it survives restarts and redeplo
 | `SUPERUSER_PASSWORD` | Admin password, generated at deploy. Change it and redeploy to reset the password. |
 | `PB_ENCRYPTION_KEY` | 32-character key that encrypts app settings. Generated at deploy. Don't change or remove it after the first boot, or the stored settings can't be read. |
 | `PORT` | The port PocketOne listens on. Keep it at 8090 unless you also change the domain's target port. |
+| `APP_URL` | The app's public URL, used in email links, the SES/SNS endpoint and MCP. Defaults to the Railway domain. Applied on every start; leave it empty to manage it in the dashboard. |
+| `SENDER_ADDRESS`, `SENDER_NAME`, `APP_NAME` | Optional. The From address and name on outgoing mail, and the app's name. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_TLS` | Optional. Your mail provider's SMTP details. Without SMTP, verification and password-reset emails aren't sent. |
+
+The app also trusts Railway's `X-Real-IP` header on first boot, so logs and rate limits see real client IPs instead of Railway's proxy.
 
 To upgrade PocketOne, change `POCKETONE_VERSION` in the Dockerfile of your copy of the repo and redeploy. PocketOne is in alpha, so read the release notes before upgrading. Run a single replica only: SQLite is not shared across instances.
 
