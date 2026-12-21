@@ -1,3 +1,5 @@
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/pocketone?referralCode=HxrUPo&utm_medium=integration&utm_source=template&utm_campaign=generic)
+
 # Deploy and Host PocketOne with Railway
 
 PocketOne is an MIT-licensed community fork of PocketBase: a realtime backend in a single binary with a SQLite database, auth, file storage and an admin dashboard. On top of PocketBase it adds async server-side JavaScript and TypeScript hooks, server-rendered pages, point-in-time restore, `pocketone deploy` for shipping code to a running app, API tokens, an MCP endpoint for AI agents, and bulk mail.
