@@ -1,0 +1,62 @@
+name: Bump PocketOne
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-pocketone
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find newest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # All PocketOne releases so far are prereleases, so /releases/latest 404s.
+          # Take the most recently published non-draft release instead.
+          TAG=$(gh api repos/pocketonehq/pocketone/releases \
+            --jq '[.[] | select(.draft | not)] | sort_by(.published_at) | last | .tag_name')
+          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
+            echo "No release found" >&2
+            exit 1
+          fi
+          LATEST="${TAG#v}"
+          CURRENT=$(sed -n 's/^ARG POCKETONE_VERSION=//p' Dockerfile)
+          echo "current=$CURRENT latest=$LATEST"
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+
+      - name: Check release assets
+        if: steps.release.outputs.latest != steps.release.outputs.current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.latest }}
+        run: |
+          # Skip (fail) if the binary or checksums aren't uploaded yet; the next run retries.
+          ASSETS=$(gh api "repos/pocketonehq/pocketone/releases/tags/v${VERSION}" --jq '.assets[].name')
+          echo "$ASSETS"
+          echo "$ASSETS" | grep -qx "pocketone_${VERSION}_linux_amd64.zip"
+          echo "$ASSETS" | grep -qx "checksums.txt"
+
+      - name: Bump Dockerfile and push
+        if: steps.release.outputs.latest != steps.release.outputs.current
+        env:
+          VERSION: ${{ steps.release.outputs.latest }}
+        run: |
+          sed -i "s/^ARG POCKETONE_VERSION=.*/ARG POCKETONE_VERSION=${VERSION}/" Dockerfile
+          git diff --exit-code && exit 0 || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Bump PocketOne to v${VERSION}"
+          git push
