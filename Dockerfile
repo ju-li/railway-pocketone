@@ -5,7 +5,7 @@
 FROM alpine:3.22
 
 # Bump this to upgrade (release tags are vX.Y.Z; the version here has no "v").
-ARG POCKETONE_VERSION=0.0.1-alpha.16
+ARG POCKETONE_VERSION=0.0.1-alpha.17
 ARG TARGETARCH=amd64
 
 # curl and jq stay in the image: entrypoint.sh uses them to apply settings from Railway variables.
